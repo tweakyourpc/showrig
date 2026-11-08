@@ -11,15 +11,26 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .platforms import acquire_lock, release_lock
 
 SCHEMA = 1
+SKIP_DIRS = {"work", "out", ".git"}
+
+
+def tree_files(folder: Path) -> list[Path]:
+    """Every file under a folder, in a stable order, leaving out Showrig's work/ and out/ and any .git."""
+    files = []
+    for dirpath, dirnames, filenames in os.walk(folder):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        files += [Path(dirpath) / f for f in sorted(filenames)]
+    return files
 
 
 def slug(text: str) -> str:
@@ -60,6 +71,8 @@ def film_lock(root: Path):
 class Film:
     root: Path
     board: dict
+    _digests: dict | None = field(default=None, repr=False, compare=False)
+    _digests_dirty: bool = field(default=False, repr=False, compare=False)
 
     @classmethod
     def load(cls, root: Path) -> Film:
@@ -106,17 +119,59 @@ class Film:
 
     # Incremental builds ----------------------------------------------------------------
     def fingerprint(self, *parts) -> str:
-        """Hash JSON-able inputs; file paths contribute their size and mtime."""
+        """Hash JSON-able inputs by content, never by where the film sits, so a film copied to another folder or
+        machine keeps its keys. A file contributes its SHA-256, a folder the names and contents of its files, and
+        a string that is an absolute path to an existing file counts as that file (the storyboard stores media
+        that way)."""
         def norm(x):
+            if isinstance(x, str) and x.startswith("/") and "\n" not in x and len(x) < 4096:
+                try:
+                    if Path(x).is_file():
+                        return ["file", self.digest(Path(x))]
+                except OSError:
+                    pass
+                return x
             if isinstance(x, Path):
-                st = x.stat() if x.exists() else None
-                return [str(x), st.st_size if st else None, st.st_mtime_ns if st else None]
+                if x.is_file():
+                    return ["file", self.digest(x)]
+                if x.is_dir():
+                    return ["dir", {p.relative_to(x).as_posix(): self.digest(p) for p in tree_files(x)}]
+                return ["missing", x.name]
             if isinstance(x, dict):
                 return {k: norm(v) for k, v in sorted(x.items())}
             if isinstance(x, (list, tuple)):
                 return [norm(v) for v in x]
             return x
-        return hashlib.sha256(json.dumps(norm(parts), sort_keys=True).encode()).hexdigest()[:16]
+        key = hashlib.sha256(json.dumps(["keys-v2", norm(parts)], sort_keys=True).encode()).hexdigest()[:16]
+        self._save_digests()
+        return key
+
+    def digest(self, path: Path) -> str:
+        """A file's SHA-256, remembered in work/.stamps/digests.json while its size, mtime, ctime and inode stay
+        the same. A copied file has a new inode and ctime, so it is hashed again, once."""
+        st = path.stat()
+        tag = f"{path.resolve()}|{st.st_size}|{st.st_mtime_ns}|{st.st_ctime_ns}|{st.st_ino}"
+        if self._digests is None:
+            try:
+                self._digests = json.loads((self.work / ".stamps" / "digests.json").read_text())
+            except (OSError, ValueError):
+                self._digests = {}
+        if tag not in self._digests:
+            with path.open("rb") as f:
+                self._digests[tag] = hashlib.file_digest(f, "sha256").hexdigest()
+            self._digests_dirty = True
+        return self._digests[tag]
+
+    def _save_digests(self) -> None:
+        if not self._digests_dirty:
+            return
+        keep = {t: d for t, d in self._digests.items() if Path(t.rsplit("|", 4)[0]).exists()}
+        dest = self.work / ".stamps" / "digests.json"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(f"digests.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(keep, indent=0, sort_keys=True))
+        tmp.replace(dest)
+        self._digests, self._digests_dirty = keep, False
 
     def fresh(self, output: Path, key: str) -> bool:
         stamp = self.work / ".stamps" / (output.relative_to(self.root).as_posix().replace("/", "__") + ".key")

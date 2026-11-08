@@ -5,11 +5,28 @@ import json
 from pathlib import Path
 
 from .. import tools
-from ..project import Film, probe, run
+from ..project import Film, probe, run, tree_files
 
 
 def shot_path(film: Film, sid: str, i: int):
     return film.work / "footage" / f"{sid}-{i + 1:02}.mp4"
+
+
+PAGE_FOLDER_LIMIT = 100 * 1024 * 1024  # the same limit the worker's pack_film.py uses to bring a page's folder along
+
+
+def page_folder(film: Film, page: Path) -> bool:
+    """Whether a local capture page's own folder counts toward its key, so an edited image or stylesheet beside
+    it is captured again: only a folder of its own (not the film folder) under 100 MB, as pack_film.py copies."""
+    folder = page.parent
+    if not page.is_file() or folder.resolve() == film.root.resolve():
+        return False
+    total = 0
+    for f in tree_files(folder):
+        total += f.stat().st_size
+        if total > PAGE_FOLDER_LIMIT:
+            return False
+    return True
 
 
 HOLD = 4.0  # seconds of held last frame at the end of every clip, so narration never outruns the picture
@@ -74,7 +91,7 @@ def build(film: Film) -> None:
             url = (shot.get("capture") or {}).get("url", "")
             page = film.asset(url) if url and "://" not in url else None  # an edited local page is captured again
             key = film.fingerprint(film.fmt, src or shot["capture"], shot.get("fit"), HOLD, duration, "stills-v1",
-                                   *([page] if page else []))
+                                   *([page] if page else []), *([page.parent] if page and page_folder(film, page) else []))
             if film.fresh(dst, key):
                 continue
             print(f"  footage {dst.name}: {'normalizing ' + src.name if src else 'recording ' + shot['capture']['url']}")
