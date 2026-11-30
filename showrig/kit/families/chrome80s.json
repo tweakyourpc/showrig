@@ -1,0 +1,29 @@
+{
+  "id": "chrome80s",
+  "family": "chrome-80s",
+  "name": "Chrome 80s",
+  "role": ["title", "end", "lower"],
+  "mood": ["retro", "neon", "confident", "nostalgic", "metallic"],
+  "best_for": ["promos", "trailers", "titles", "end cards", "lower thirds", "Out on Parole promo look"],
+  "avoid_for": ["quiet minimalist designs", "photographic realism", "long body copy"],
+  "formats": ["16:9", "9:16", "1:1"],
+  "format_px": { "16:9": [1920, 1080], "9:16": [1080, 1920], "1:1": [1080, 1080] },
+  "font": "InterDisplay-BlackItalic",
+  "look": "80s chrome titles: gradient-solid chrome matted by bold italic caps, orange outline + glow, Light Sweep + flare line, wide-tracked",
+  "reference": {
+    "note": "user liked 80s chrome titles on an Out on Parole promo; those were PIL renders for reference only; this rebuilds the look natively in EffectCraft so it stays editable",
+    "code": "~/Projects/OutOnParole/trailer/twinpines/cut88.py (chrome_text, make_cards)",
+    "frames": "legion ~/Videos/Films/2026-11-30 Out on Parole - Twin Pines Mall, 88 mph/Source/cards/",
+    "design_principles": ["chrome gradient", "orange outline", "glow", "light sweep", "flare line", "wide-tracked caps", "over graded footage"]
+  },
+  "controls": [
+    {"name": "Text", "type": "string", "max_length": 24, "safe": 12, "sample": "HILL VALLEY", "required": true},
+    {"name": "Tagline", "type": "string", "max_length": 60, "safe": 32, "sample": "", "roles": ["title", "end"]},
+    {"name": "Accent", "type": "color", "sample": "#ff8019"},
+    {"name": "Chrome fill", "type": "gradient", "note": "gradient ramp on a matted solid"},
+    {"name": "Background", "type": "color", "sample": "#08090d"},
+    {"name": "Title replacement", "type": "media", "note": "optional image/footage matted by the text"}
+  ],
+  "timing": {"secs": 4, "in": 0.4, "out": 0.4, "outro": "expressions on thisComp.duration; length is fixed, render at any --end"},
+  "sample_values": {"Text": "HILL VALLEY", "Tagline": "", "Accent": "#ff8019"}
+}
