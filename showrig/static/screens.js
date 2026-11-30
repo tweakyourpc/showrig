@@ -9,15 +9,22 @@ export function visibleFilms(state) {
   return [...films].sort(state.sort === 'title' ? (a,b)=>a.title.localeCompare(b.title) : (a,b)=>b.updated-a.updated);
 }
 
+const preferredCategories = ['Show', 'Teach', 'Announce', 'Personal'];
+export function templateCategories(templates) {
+  const present = [...new Set(templates.map(t => t.category || 'Show'))];
+  return ['All', ...preferredCategories.filter(c => present.includes(c)), ...present.filter(c => !preferredCategories.includes(c)).sort()];
+}
+const formatLabel = format => format === 'vertical' ? 'Portrait' : format === 'square' ? 'Square' : 'Landscape';
+
 export function templateCard(template, radio = false, chosen = false) {
   const id = e(template.id), category = e(template.category || 'Show');
-  const inside = `<span class="template-card-top"><span class="template-symbol" aria-hidden="true">${e(template.icon || '□')}</span><span class="category-label">${category}</span></span><strong>${e(template.name)}</strong><small>${e(template.description)}</small><span class="template-detail">${template.prompts.length} scene${template.prompts.length === 1 ? '' : 's'} · ${template.format === 'vertical' ? 'Portrait' : 'Landscape'}<span aria-hidden="true">↗</span></span>`;
+  const inside = `<span class="template-card-top"><span class="template-symbol" aria-hidden="true">${e(template.icon || '□')}</span><span class="category-label">${category}</span></span><strong>${e(template.name)}</strong><small>${e(template.description)}</small><span class="template-detail">${template.prompts.length} scene${template.prompts.length === 1 ? '' : 's'} · ${formatLabel(template.format)}<span aria-hidden="true">↗</span></span>`;
   return radio ? `<label class="template-card template-radio"><input type="radio" name="template" value="${id}"${chosen ? ' checked' : ''}>${inside}</label>` : `<button class="template-card" data-action="new-template" data-template="${id}">${inside}</button>`;
 }
 
 export function templateScreen(state) {
-  const categories = ['All','Show','Teach','Announce','Personal'];
-  const templates = state.catalog.templates.filter(t => state.templateCategory === 'All' || t.category === state.templateCategory);
+  const categories = templateCategories(state.catalog.templates);
+  const templates = state.catalog.templates.filter(t => state.templateCategory === 'All' || (t.category || 'Show') === state.templateCategory);
   return `<div class="page-heading"><div><span class="eyebrow">A GOOD STARTING POINT</span><h1>A structure for every story.</h1><p class="muted">${state.catalog.templates.length} editable starting points. Your words, media, and choices make the film.</p></div></div><div class="category-tabs" aria-label="Template categories">${categories.map(c=>`<button data-action="template-category" data-category="${c}" class="${c === state.templateCategory ? 'active' : ''}" aria-pressed="${c === state.templateCategory}">${c}</button>`).join('')}</div><div class="template-gallery">${templates.map(t=>templateCard(t)).join('')}</div><div class="info-strip"><span aria-hidden="true">◈</span><div><strong>Structures, not finished stock videos.</strong><p>Templates set up your scene sequence, format, and look. Everything is generated locally and remains editable in FilmCraft.</p></div></div>`;
 }
 

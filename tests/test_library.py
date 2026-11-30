@@ -187,6 +187,16 @@ class SetupTests(unittest.TestCase):
                     self.assertTrue(all(not s["lines"] for s in board["scenes"]))
             self.assertEqual(new_board("Portrait", "social")["format"]["width"], 1080)
 
+    def test_template_catalog_is_coherent(self):
+        ids = [template["id"] for template in TEMPLATES]
+        self.assertEqual(len(ids), len(set(ids)))
+        for template in TEMPLATES:
+            with self.subTest(template=template["id"]):
+                self.assertIn(template.get("category", "Show"), ("Show", "Teach", "Announce", "Personal"))
+                self.assertIn(template.get("format", "landscape"), ("landscape", "vertical", "square"))
+                self.assertTrue(1 <= len(template["prompts"]) <= 40)
+        self.assertEqual(new_board("Square", "recipe")["format"], {"width": 1080, "height": 1080, "fps": 30})
+
     def test_dry_run_never_installs_or_downloads(self):
         with patch("showrig.runtime.subprocess.run") as run, contextlib.redirect_stdout(io.StringIO()) as text:
             runtime.install_voices(dry_run=True)

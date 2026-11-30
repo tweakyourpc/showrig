@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "studio-template-expansion",
+  "name": "Studio template expansion",
+  "author": "Christopher Davis",
+  "license": "MIT",
+  "templates": [
+    {
+      "id": "portfolio",
+      "name": "Portfolio tour",
+      "description": "Introduce your work through one strong piece and the thinking behind it.",
+      "prompts": [
+        "Introduce yourself and your work",
+        "Show a defining piece",
+        "Explain how you made it",
+        "Invite people to get in touch"
+      ],
+      "category": "Show"
+    },
+    {
+      "id": "process",
+      "name": "Process breakdown",
+      "description": "Take people behind the scenes, from the problem to the finished result.",
+      "prompts": [
+        "Frame the problem",
+        "Show the first move",
+        "Walk through the turning point",
+        "Reveal the result"
+      ],
+      "category": "Show"
+    },
+    {
+      "id": "recipe",
+      "name": "Recipe walkthrough",
+      "description": "A calm, square-format walkthrough from ingredients to the finished plate.",
+      "prompts": [
+        "Introduce the dish",
+        "List what you need",
+        "Walk through the method",
+        "Show the finished plate"
+      ],
+      "category": "Teach",
+      "format": "square"
+    },
+    {
+      "id": "faq",
+      "name": "Questions & answers",
+      "description": "Answer the questions people actually ask, one clear answer at a time.",
+      "prompts": [
+        "Ask the question people are afraid to ask",
+        "Give the short answer",
+        "Explain the detail",
+        "Say what to do next"
+      ],
+      "category": "Teach"
+    },
+    {
+      "id": "launch",
+      "name": "Product launch",
+      "description": "Announce something new and make the reason to care impossible to miss.",
+      "prompts": [
+        "Say what is launching",
+        "Show what it does",
+        "Explain why it matters now",
+        "Tell people where to get it"
+      ],
+      "category": "Announce"
+    },
+    {
+      "id": "offer",
+      "name": "Offer or sale",
+      "description": "A short portrait film for a limited offer, with the deadline in view.",
+      "prompts": [
+        "Say what the offer is",
+        "Show what is included",
+        "Make the deadline clear"
+      ],
+      "category": "Announce",
+      "format": "vertical"
+    },
+    {
+      "id": "travel",
+      "name": "Travel diary",
+      "description": "Turn a trip into a small story about a place, a journey, and a moment.",
+      "prompts": [
+        "Set the place",
+        "Show the journey",
+        "Share a moment worth remembering",
+        "Close with where you would go next"
+      ],
+      "category": "Personal"
+    },
+    {
+      "id": "year",
+      "name": "Year in review",
+      "description": "Gather a year into its turning points, highlights, and the people who helped.",
+      "prompts": [
+        "Open the year",
+        "Recall a turning point",
+        "Celebrate a highlight",
+        "Thank the people who helped",
+        "Look ahead"
+      ],
+      "category": "Personal"
+    }
+  ]
+}

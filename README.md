@@ -4,7 +4,7 @@
 
 **An offline procedural film studio. Make a video in your local browser. Keep the editable FilmCraft project.**
 
-Showrig 0.3.0a1 keeps the navigable film library, 14 scene-structure templates, six visual looks,
+Showrig 0.3.0a1 keeps the navigable film library, 22 scene-structure templates, six visual looks,
 recoverable film-history cleanup, and the platform-aware Setup & extras page, and adds a guided editor
 that builds a film from plain prompts, an extension-pack system with a starter pack, and bundled 3D
 stage samples you can drop straight into a template. There are no accounts or hosted rendering
@@ -281,7 +281,7 @@ It requires locally installed Playwright and Chromium. Set `SHOWRIG_PLAYWRIGHT` 
 package is outside the global npm directory. The browser checks need an execution
 environment that permits Chromium and local network connections.
 
-`scripts/studio-check.mjs` checks the new navigation, all 14 templates, library cleanup, host-platform
+`scripts/studio-check.mjs` checks the new navigation, every template in the catalog, library cleanup, host-platform
 setup instructions and mobile layouts. It requires an explicit `SHOWRIG_TEST_URL` pointing to an
 isolated QA library and removes only the synthetic films it creates. Both browser checks block
 outside-origin requests. Use a separate broker reservation when another Showrig instance is running.

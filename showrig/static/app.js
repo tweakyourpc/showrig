@@ -1,7 +1,7 @@
 import {extensionsScreen, productionScreen} from './next.js';
 import {guidedMarkup, sceneRole} from './guided.js';
 
-import {libraryScreen, templateScreen, setupScreen, templateCard, visibleFilms} from './screens.js';
+import {libraryScreen, templateScreen, setupScreen, templateCard, templateCategories, visibleFilms} from './screens.js';
 
 const $ = selector => document.querySelector(selector);
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -124,7 +124,8 @@ function updateCreationOutline(id){const template=state.catalog.templates.find(t
 async function showNew(template='blank') {
   if(!state.catalog) {notify('Still opening the studio. Try again in a moment.');return;}
   await save();
-  $('#new-templates').innerHTML=state.catalog.templates.map(t=>templateCard(t,true,t.id===template)).join('');
+  const categories=templateCategories(state.catalog.templates).filter(c=>c!=='All');
+  $('#new-templates').innerHTML=categories.map(c=>`<p class="template-group-label">${e(c)}</p>${state.catalog.templates.filter(t=>(t.category||'Show')===c).map(t=>templateCard(t,true,t.id===template)).join('')}`).join('');
   updateCreationOutline(template);$('#creation-error').hidden=true;$('#new-dialog').showModal();$('#new-title').focus();
 }
 async function importProject(file) {

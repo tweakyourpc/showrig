@@ -36,10 +36,12 @@ try {
   await page.getByRole('heading',{name:'Make a film. Keep the edit.'}).waitFor();
   await screenshot('library');
   await page.locator('[data-nav="templates"]').click();
-  assert.equal(await page.locator('.template-gallery .template-card').count(),14);
+  const catalog = await api('/catalog');
+  assert.equal(await page.locator('.template-gallery .template-card').count(),catalog.templates.length);
   await screenshot('templates');
+  const teach = catalog.templates.filter(t=>t.category === 'Teach').length;
   await page.getByRole('button',{name:'Teach',exact:true}).click();
-  assert.equal(await page.locator('.template-gallery .template-card').count(),3);
+  assert.equal(await page.locator('.template-gallery .template-card').count(),teach);
   await page.getByRole('button',{name:'All',exact:true}).click();
   await page.locator('[data-template="social"]').click();
   assert.equal(await page.locator('input[name="template"]:checked').inputValue(),'social');
