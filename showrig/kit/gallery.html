@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Showrig kit gallery</title>
+  <meta name="description" content="Browse editable EffectCraft title templates in the local Showrig kit.">
+  <link rel="stylesheet" href="/gallery.css">
+  <script src="/gallery.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to templates</a>
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">SHOWRIG KIT · LOCAL GALLERY</p>
+      <h1>Editable title templates</h1>
+      <p id="intro" class="lede">Browse the kit catalog, inspect a frame, and take the EffectCraft project or template.</p>
+    </div>
+    <p id="service" class="service" role="status">Connecting to the local catalog…</p>
+  </header>
+
+  <main>
+    <section class="filters" aria-labelledby="filter-heading">
+      <h2 id="filter-heading">Find a template</h2>
+      <div class="filter-row">
+        <label>Search
+          <input id="query" type="search" placeholder="Try chrome, outro, vertical" autocomplete="off">
+        </label>
+        <label>Role
+          <select id="role"><option value="">Any role</option></select>
+        </label>
+        <label>Format
+          <select id="format"><option value="">Any format</option></select>
+        </label>
+        <button id="reset" class="secondary" type="button">Reset filters</button>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Loading the kit catalog…</p>
+
+    <section id="results" aria-labelledby="results-heading">
+      <div class="results-head">
+        <h2 id="results-heading">Templates</h2>
+        <p id="count"></p>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="empty" class="empty" hidden>
+        <h3>No templates match these filters.</h3>
+        <p>Reset the filters to see the full kit.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-top">
+      <p class="eyebrow">TEMPLATE DETAIL</p>
+      <button id="detail-close" class="icon-button" type="button" aria-label="Close template detail">×</button>
+    </div>
+    <h2 id="detail-title"></h2>
+    <p id="detail-summary" class="muted"></p>
+    <div class="detail-layout">
+      <div class="detail-media">
+        <img id="detail-poster" alt="" class="detail-poster">
+        <video id="detail-preview" controls preload="metadata" playsinline></video>
+      </div>
+      <div class="detail-copy">
+        <dl id="detail-facts" class="facts"></dl>
+        <h3>Editable controls</h3>
+        <ul id="detail-controls"></ul>
+        <div class="detail-actions">
+          <a id="detail-project" class="button-link" download>Open EffectCraft project</a>
+          <a id="detail-template" class="button-link secondary" download>Download template</a>
+        </div>
+        <details>
+          <summary>Technical manifest</summary>
+          <pre id="detail-info"></pre>
+        </details>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

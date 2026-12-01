@@ -225,6 +225,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--port", type=int, help="a port already reserved through portbroker")
     s.add_argument("--no-open", action="store_true", help="do not open a browser automatically")
 
+    s = sub.add_parser("kit-gallery", help="serve the local kit catalog gallery")
+    s.add_argument("--host", default="0.0.0.0")
+    s.add_argument("--port", type=int, required=True, help="a port already reserved through portbroker")
+    s.add_argument("--no-open", action="store_true", help="do not open a browser automatically")
+
     a = p.parse_args(argv)
     if a.cmd == "setup":
         if a.install_document_engine:
@@ -245,6 +250,9 @@ def main(argv: list[str] | None = None) -> None:
         from .web import serve
         serve(a.projects, a.host, a.port, not a.no_open)
         return
+    if a.cmd == "kit-gallery":
+        from .kit.web import serve as kit_serve
+        return kit_serve(a.host, a.port, not a.no_open)
     if a.cmd == "receipt":
         from . import receipt
         film = Film.load(a.dir)
