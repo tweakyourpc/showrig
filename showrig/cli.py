@@ -46,18 +46,29 @@ def _make(film: Film, until: str, draft: bool, progress, fresh: bool = False, re
     prev = manifest.load(film)
     if fresh and prev and any(b.get("lock") for b in prev["beats"]):
         raise SystemExit("--fresh would discard locked beats; unlock them first (showrig unlock FILM ID)")
-    progress("footage")
-    footage.build(film)
-    if stop < 1:
-        return
+    document = bool(film.board.get('document'))
+    if not document or stop == 0:
+        progress("footage")
+        footage.build(film)
+        if stop < 1:
+            return
     progress("voice")
     lines = voice.build(film)
     if stop < 2:
         return
     progress("plan")
     plan = planner.build(film, lines)
+    if document:
+        from . import documents
+        documents.retime(film.root)
+        refreshed = Film.load(film.root)
+        film.board.clear()
+        film.board.update(refreshed.board)
     if stop < 3:
         return
+    if document:
+        progress('footage')
+        footage.build(film)
     progress("titles")
     titles.build(film, plan)
     if stop < 4:
@@ -203,7 +214,10 @@ def main(argv: list[str] | None = None) -> None:
 
     s = sub.add_parser("setup", help="show platform-specific setup or explicitly add optional offline voices")
     s.add_argument("--install-voices", action="store_true", help="download and install optional voices in an isolated environment")
+    s.add_argument('--install-document-engine', action='store_true', help='build the bundled document import CLI (requires Rust)')
     s.add_argument("--dry-run", action="store_true", help="show the voice installation plan without downloading or changing anything")
+
+    s = sub.add_parser("mcp", help="run a small offline MCP server over stdio (kit catalog + render)")
 
     s = sub.add_parser("web", help="open the offline browser studio")
     s.add_argument("--projects", type=Path, default=Path("films"))
@@ -213,11 +227,19 @@ def main(argv: list[str] | None = None) -> None:
 
     a = p.parse_args(argv)
     if a.cmd == "setup":
+        if a.install_document_engine:
+            from .documents import install_engine
+            install_engine()
+            return
         from . import runtime
         if a.install_voices:
             runtime.install_voices(a.dry_run)
         else:
             print(json.dumps(runtime.setup_catalog(), indent=2))
+        return
+    if a.cmd == "mcp":
+        from .mcp import main as mcp_main
+        mcp_main()
         return
     if a.cmd == "web":
         from .web import serve
